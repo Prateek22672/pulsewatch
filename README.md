@@ -154,6 +154,17 @@ statistics and the scheduler claim.
 The running app was also checked against real public URLs: a healthy monitor, a failing monitor
 that opened and then resolved an incident, and a rejected private address.
 
+## Bugs found and fixed
+
+| Bug | Cause | Fix |
+|---|---|---|
+| A malformed URL was not reported with the other field errors | It was checked only after the other fields passed | The validator checks them together |
+| Uptime showed 100 % after a failure (1 in 20,160 checks) | Rounding to the nearest value | Round down |
+| A slow result for an old URL was saved against an edited URL | Results were matched by monitor id only | Match id and URL |
+| A number sent as the name returned "Required" | One message for two different problems | Return "Must be text" |
+
+Each of the four fixes has a test.
+
 ## Known limitations
 
 - There is no login. The API listens only on `127.0.0.1` by default and should not be exposed publicly.
@@ -174,10 +185,10 @@ Claude Code (Anthropic).
 
 ### Work done with Code0 (CodeZero)
 
-TODO: replace this section with 3 to 5 activities you really did. For each one:
+I did not complete the 3 to 5 development tasks with Code0. What I did:
 
-**Activity:**
-**What I asked:**
-**How it helped:**
-**What I verified myself:**
-**Outcome:**
+- Installed the extension, signed in and connected the free OpenRouter provider.
+- Added this repository to CodeZero. It reported that a repository without a remote cannot
+  join the team graph.
+- Asked it to explain how a new monitor is saved and how duplicate checks are avoided. It did
+  not find this code and searched unrelated folders, so I stopped it without a usable answer.
