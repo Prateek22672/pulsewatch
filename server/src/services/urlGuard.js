@@ -2,6 +2,7 @@
 // THIS server requests, so it must never reach private or internal addresses.
 import dns from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
+import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
 const blocked = new BlockList();
@@ -66,7 +67,10 @@ export async function resolveSafeTarget(value, lookup = dns.lookup) {
   const family = isIP(host);
   const addresses = family ? [{ address: host, family }] : await lookup(host, { all: true });
 
-  if (addresses.length === 0 || addresses.some(({ address }) => isBlockedAddress(address))) {
+  // Unset by default, so nothing is exempt unless demo mode asks for it.
+  const isDemoTarget = url.host === env.demoTarget;
+
+  if (addresses.length === 0 || (!isDemoTarget && addresses.some(({ address }) => isBlockedAddress(address)))) {
     throw new UnsafeUrlError('This URL points to a private or reserved network address');
   }
   return { url, address: addresses[0].address, family: addresses[0].family };

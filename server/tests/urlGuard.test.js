@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { env } from '../src/config/env.js';
 import { isBlockedAddress, resolveSafeTarget, UnsafeUrlError } from '../src/services/urlGuard.js';
 
 const answers = (...addresses) => async () => addresses.map((address) => ({ address, family: 4 }));
@@ -46,6 +47,18 @@ test('rejects a public-looking host if any of its addresses is private', async (
     resolveSafeTarget('https://sneaky.example', answers('8.8.8.8', '10.0.0.5')),
     UnsafeUrlError,
   );
+});
+
+test('demo mode allows only its one exact address', async (t) => {
+  env.demoTarget = '127.0.0.1:4100';
+  t.after(() => {
+    env.demoTarget = undefined;
+  });
+
+  await resolveSafeTarget('http://127.0.0.1:4100/orders');
+  for (const url of ['http://127.0.0.1', 'http://127.0.0.1:4000', 'http://10.0.0.1:4100']) {
+    await assert.rejects(resolveSafeTarget(url), UnsafeUrlError, url);
+  }
 });
 
 test('returns the validated address for a public host', async () => {
