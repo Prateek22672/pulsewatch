@@ -71,7 +71,7 @@ client/src/     api, components, hooks, pages
 
 ## Setup
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.19 or newer.
 
 ```bash
 npm run install:all
@@ -93,6 +93,21 @@ cd server
 cp .env.example .env    # then set MONGODB_URI
 npm run dev
 ```
+
+**Option C: demo mode** (no database setup, with three fake APIs to monitor)
+
+```bash
+cd server
+npm run demo
+```
+
+| Demo URL | Behaviour |
+|---|---|
+| `http://127.0.0.1:4100/orders` | Always healthy |
+| `http://127.0.0.1:4100/payments` | Healthy until you open `/toggle` |
+| `http://127.0.0.1:4100/reports` | Takes 4 seconds, so a 2000 ms timeout fails |
+
+Demo mode exempts only `127.0.0.1:4100` from the private address block. It is off otherwise.
 
 Then, in a second terminal:
 
