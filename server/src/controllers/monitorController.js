@@ -29,7 +29,9 @@ export async function remove(req, res) {
 
 export async function checkNow(req, res) {
   const monitor = await monitorService.getMonitor(req.params.id);
-  res.json(await monitorService.runCheck(monitor));
+  const checked = await monitorService.runCheck(monitor);
+  // A discarded result returns null: answer with the monitor as it is now.
+  res.json(checked ?? (await monitorService.getMonitor(req.params.id)));
 }
 
 export async function stats(req, res) {

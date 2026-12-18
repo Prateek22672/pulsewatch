@@ -15,8 +15,9 @@ const REQUIRED_ON_CREATE = ['name', 'url'];
 
 function checkValue(value, rule) {
   if (rule.type === 'string') {
-    if (typeof value !== 'string' || !value.trim()) return { error: 'Required' };
+    if (typeof value !== 'string') return { error: 'Must be text' };
     const trimmed = value.trim();
+    if (!trimmed) return { error: 'Required' };
     if (trimmed.length > rule.maxLength) return { error: `At most ${rule.maxLength} characters` };
     return { value: trimmed };
   }

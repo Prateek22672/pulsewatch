@@ -53,11 +53,13 @@ export async function deleteMonitor(id) {
 
 export async function runCheck(monitor) {
   const result = await performCheck(monitor);
-  return recordResult(monitor._id, result);
+  return recordResult(monitor, result);
 }
 
 // Saves a check result and opens or closes an incident.
-export async function recordResult(monitorId, result) {
+// `checked` is the monitor as it was when the request started.
+export async function recordResult(checked, result) {
+  const monitorId = checked._id;
   const now = new Date();
   const latest = {
     lastCheckedAt: now,
@@ -70,8 +72,11 @@ export async function recordResult(monitorId, result) {
     ? { $set: { ...latest, status: 'up', consecutiveFailures: 0 } }
     : { $set: latest, $inc: { consecutiveFailures: 1 } };
 
-  const monitor = await Monitor.findByIdAndUpdate(monitorId, update, { returnDocument: 'after' });
-  if (!monitor) return null; // Deleted while the request was in flight.
+  // Matching on the URL drops a late result for a URL that has since been edited.
+  const monitor = await Monitor.findOneAndUpdate({ _id: monitorId, url: checked.url }, update, {
+    returnDocument: 'after',
+  });
+  if (!monitor) return null; // Deleted or re-pointed while the request was in flight.
 
   await Check.create({ monitorId, ...result, checkedAt: now });
 

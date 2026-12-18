@@ -7,6 +7,7 @@ import { Incident } from '../src/models/Incident.js';
 import { Monitor } from '../src/models/Monitor.js';
 import { recordResult } from '../src/services/monitorService.js';
 import { claimDueMonitor } from '../src/services/scheduler.js';
+import { percent } from '../src/services/statsService.js';
 import { startTestDb } from './helpers.js';
 
 const app = createApp();
@@ -47,6 +48,11 @@ describe('monitor CRUD', () => {
     assert.deepEqual(Object.keys(res.body.error.details).sort(), ['name', 'url']);
   });
 
+  test('says what is wrong with a value of the wrong type', async () => {
+    const res = await request(app).post('/api/monitors').send({ name: 123, url: valid.url }).expect(400);
+    assert.equal(res.body.error.details.name, 'Must be text');
+  });
+
   test('refuses a private address', async () => {
     const res = await request(app)
       .post('/api/monitors')
@@ -75,7 +81,7 @@ describe('monitor CRUD', () => {
 
   test('deletes a monitor together with its history', async () => {
     const monitor = await createMonitor({ failureThreshold: 1 });
-    await recordResult(monitor.id, failure);
+    await recordResult(monitor, failure);
     await request(app).delete(`/api/monitors/${monitor.id}`).expect(204);
     assert.equal(await Check.countDocuments(), 0);
     assert.equal(await Incident.countDocuments(), 0);
@@ -93,16 +99,16 @@ describe('incidents', () => {
   test('opens one incident at the threshold and resolves it on recovery', async () => {
     const monitor = await createMonitor({ failureThreshold: 3 });
 
-    await recordResult(monitor.id, failure);
-    await recordResult(monitor.id, failure);
+    await recordResult(monitor, failure);
+    await recordResult(monitor, failure);
     assert.equal(await Incident.countDocuments(), 0);
 
-    const down = await recordResult(monitor.id, failure);
+    const down = await recordResult(monitor, failure);
     assert.equal(down.status, 'down');
-    await recordResult(monitor.id, failure);
+    await recordResult(monitor, failure);
     assert.equal(await Incident.countDocuments(), 1);
 
-    const up = await recordResult(monitor.id, success);
+    const up = await recordResult(monitor, success);
     assert.equal(up.status, 'up');
     assert.equal(up.consecutiveFailures, 0);
     const [incident] = await Incident.find();
@@ -111,18 +117,38 @@ describe('incidents', () => {
 
   test('simultaneous failures still create only one open incident', async () => {
     const monitor = await createMonitor({ failureThreshold: 1 });
-    await Promise.all([1, 2, 3, 4, 5].map(() => recordResult(monitor.id, failure)));
+    await Promise.all([1, 2, 3, 4, 5].map(() => recordResult(monitor, failure)));
     assert.equal(await Incident.countDocuments({ resolvedAt: null }), 1);
   });
 });
 
+describe('late results', () => {
+  test('ignores a result for a URL that was edited during the check', async () => {
+    const before = await createMonitor({ failureThreshold: 1 });
+    await request(app)
+      .patch(`/api/monitors/${before.id}`)
+      .send({ url: 'https://other.example.invalid' })
+      .expect(200);
+
+    assert.equal(await recordResult(before, failure), null);
+    assert.equal(await Check.countDocuments(), 0);
+    assert.equal(await Incident.countDocuments(), 0);
+  });
+});
+
 describe('stats', () => {
+  test('never rounds a failure up to 100 %', () => {
+    assert.equal(percent(20159, 20160), 99.99);
+    assert.equal(percent(20160, 20160), 100);
+    assert.equal(percent(0, 0), null);
+  });
+
   test('calculates uptime and latency from stored checks', async () => {
     const monitor = await createMonitor();
     for (const responseTimeMs of [100, 200, 300]) {
-      await recordResult(monitor.id, { ...success, responseTimeMs });
+      await recordResult(monitor, { ...success, responseTimeMs });
     }
-    await recordResult(monitor.id, failure);
+    await recordResult(monitor, failure);
 
     const res = await request(app).get(`/api/monitors/${monitor.id}/stats?range=1h`).expect(200);
     assert.deepEqual(res.body, { total: 4, failed: 1, uptimePercent: 75, avgMs: 200, p95Ms: 300 });

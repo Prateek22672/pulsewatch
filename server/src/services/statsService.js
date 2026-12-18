@@ -16,8 +16,9 @@ export function rangeStart(range = '24h') {
   return new Date(Date.now() - RANGES[range]);
 }
 
-// Two decimals. null means "no data", which is different from 0 % uptime.
-const percent = (up, total) => (total ? Math.round((up / total) * 10000) / 100 : null);
+// Two decimals, rounded down so that a single failure is never shown as 100 %.
+// null means "no data", which is different from 0 % uptime.
+export const percent = (up, total) => (total ? Math.floor((up * 10000) / total) / 100 : null);
 
 const countUp = { $sum: { $cond: ['$ok', 1, 0] } };
 
