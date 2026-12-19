@@ -194,7 +194,7 @@ Claude Code (Anthropic).
 
 **Earlier attempt:** Asking CodeZero to explain the save path first searched unrelated folders. The chat was attached to the parent folder, and the repository had no remote. A new session in the pulsewatch repository fixed this.
 
-Tasks**Task 2: review of the recent fixes** (PR Reviewer)
+**Task 2: review of the recent fixes** (PR Reviewer)
 
 - **What CodeZero said:** Eight findings: two minor logic points, one defensive concern about invalid ids, and five missing tests.
 - **What I decided:** Accepted the two minor points. Rejected the invalid-id concern, since the routes reject malformed ids first. Accepted the missing tests.
