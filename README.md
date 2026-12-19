@@ -203,3 +203,6 @@ Claude Code (Anthropic).
 
 - **What CodeZero did:** Added `server/tests/monitorValidator.test.js` with 86 edge-case tests. The validator code was not changed.
 - **What I checked:** Ran `npm test`: 145 tests pass, 0 fail. Confirmed the validator file is unchanged.
+
+## Demo video
+[pulsewatch-demo.webm](https://github.com/user-attachments/assets/11533098-4c15-4e72-8542-b22dc7a3d3ee)
