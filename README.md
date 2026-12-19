@@ -194,4 +194,12 @@ Claude Code (Anthropic).
 
 **Earlier attempt:** Asking CodeZero to explain the save path first searched unrelated folders. The chat was attached to the parent folder, and the repository had no remote. A new session in the pulsewatch repository fixed this.
 
-Tasks 2 and 3 are pending.
+Tasks**Task 2: review of the recent fixes** (PR Reviewer)
+
+- **What CodeZero said:** Eight findings: two minor logic points, one defensive concern about invalid ids, and five missing tests.
+- **What I decided:** Accepted the two minor points. Rejected the invalid-id concern, since the routes reject malformed ids first. Accepted the missing tests.
+
+**Task 3: Test Writer for the validator** (CodeZero)
+
+- **What CodeZero did:** Added `server/tests/monitorValidator.test.js` with 86 edge-case tests. The validator code was not changed.
+- **What I checked:** Ran `npm test`: 145 tests pass, 0 fail. Confirmed the validator file is unchanged.
