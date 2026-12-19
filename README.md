@@ -185,10 +185,13 @@ Claude Code (Anthropic).
 
 ### Work done with Code0 (CodeZero)
 
-I did not complete the 3 to 5 development tasks with Code0. What I did:
+**Task 1: understanding the SSRF guard** (`server/src/services/urlGuard.js`)
 
-- Installed the extension, signed in and connected the free OpenRouter provider.
-- Added this repository to CodeZero. It reported that a repository without a remote cannot
-  join the team graph.
-- Asked it to explain how a new monitor is saved and how duplicate checks are avoided. It did
-  not find this code and searched unrelated folders, so I stopped it without a usable answer.
+- **My prompt:** "Explain server/src/services/urlGuard.js: what it blocks, and why the request connects to the address that was already validated."
+- **What CodeZero said:** It listed the blocked IPv4 and IPv6 ranges, and said the guard resolves DNS once, validates every address, and returns the address to connect to.
+- **What I checked:** I compared the ranges with the file. I corrected its description of the connection: the code makes an HTTP request with a custom lookup that returns the validated address, and it does not follow redirects.
+- **Outcome:** Accurate overall, with one correction. The check at save time allows hostnames that do not resolve yet, so the check at probe time is the one that matters.
+
+**Earlier attempt:** Asking CodeZero to explain the save path first searched unrelated folders. The chat was attached to the parent folder, and the repository had no remote. A new session in the pulsewatch repository fixed this.
+
+Tasks 2 and 3 are pending.
